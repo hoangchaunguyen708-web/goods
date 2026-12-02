@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Hỗ trợ &amp; phản ánh', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Trung tâm hỗ trợ</div><h1>Hỗ trợ &amp; phản ánh</h1><p>Gửi phản ánh về đơn hàng, tin đăng hoặc người dùng vi phạm. Nhân viên quản lý sẽ tiếp nhận và phản hồi.</p></div></div>
+<div class="grid split">
+  <div class="card"><h3>Yêu cầu của tôi</h3>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(requests)}"><table class="table">
+      <thead><tr><th>Mã</th><th>Chủ đề</th><th>Đối tượng</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead>
+      <tbody><tr th:each="r : ${requests}">
+        <td><b th:text="${r.supportCode}">PH001</b></td><td class="wrap" th:text="${r.topic}">Chủ đề</td><td class="small" th:text="${r.targetNote ?: '—'}">—</td>
+        <td><span class="badge" th:classappend="${'b-' + @fmt.tone(r.supportStatus)}" th:text="${@fmt.supportStatus(r.supportStatus)}">Trạng thái</span></td>
+        <td class="small nowrap" th:text="${@fmt.dt(r.updatedAt)}">t</td>
+        <td><a class="btn line sm" th:href="@{/support/{c}(c=${r.supportCode})}">Xem</a></td></tr></tbody></table></div>
+    <div class="empty" th:if="${#lists.isEmpty(requests)}">Bạn chưa gửi yêu cầu nào.</div></div>
+  <div class="card"><h3>Gửi phản ánh mới</h3>
+    <form th:action="@{/support}" method="post" class="grid" style="gap:14px">
+      <div class="field"><label>Chủ đề</label><select name="topic" required><option th:each="t : ${topics}" th:value="${t}" th:text="${t}"></option></select></div>
+      <div class="field"><label>Đơn / sản phẩm liên quan</label><input name="target" maxlength="250" placeholder="Mã đơn (VD: TH260101001) hoặc #mã tin đăng">
+        <span class="hint">Nhập mã đơn hoặc dạng “#12” để hệ thống tự liên kết.</span></div>
+      <div class="field"><label>Mô tả chi tiết</label><textarea name="content" required minlength="10" placeholder="Nêu rõ sự việc, thời gian, hình thức liên hệ…"></textarea></div>
+      <button class="btn" type="submit">Gửi phản ánh</button></form></div>
+</div>
+</th:block>
+</body>
+</html>

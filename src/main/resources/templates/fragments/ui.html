@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<span th:fragment="badge(label, tone)" class="badge" th:classappend="'b-' + ${tone}" th:text="${label}">Trạng thái</span>
+
+<!-- Thẻ sản phẩm công khai -->
+<article th:fragment="productCard(p)" class="pcard" th:classappend="${p.soldOut} ? 'is-sold'">
+  <a class="pimg" th:href="@{/products/{id}(id=${p.productId})}">
+    <img th:src="@{${p.coverUrl}}" th:alt="${p.productName}" loading="lazy">
+    <span class="tag" th:classappend="${p.rent} ? 'tag-rent' : 'tag-sell'" th:text="${p.rent} ? 'Cho thuê' : 'Đăng bán'">Bán</span>
+    <span class="cond" th:text="${p.itemCondition}">Mới 95%</span>
+    <span class="sold" th:if="${p.soldOut}" th:text="${p.rent} ? 'Đang được thuê' : 'Hết hàng'">Hết hàng</span>
+  </a>
+  <div class="pbody">
+    <div class="pcat" th:text="${p.category.categoryName}">Danh mục</div>
+    <h3><a th:href="@{/products/{id}(id=${p.productId})}" th:text="${p.productName}">Tên sản phẩm</a></h3>
+    <div class="pmeta">Người đăng: <b th:text="${p.owner.fullName}">Tên</b> · Còn <b th:text="${p.quantity}">1</b></div>
+    <div class="price"><span th:text="${@fmt.money(p.price)}">0đ</span> <small th:if="${p.rent}">/ ngày</small></div>
+  </div>
+</article>
+
+</body>
+</html>

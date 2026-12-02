@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Đăng nhập')}"></head>
+<body>
+<svg th:replace="~{fragments/icons :: icons}"></svg>
+<div class="auth">
+  <section class="auth-hero">
+    <div>
+      <a class="brand" style="border:0;padding:0" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt=""><div><b>UED Market</b><small>ĐH Sư phạm · ĐHĐN</small></div></a>
+      <h1>Chợ trao đổi &amp; cho thuê đồ dùng <em>sinh viên UED</em></h1>
+      <p>Đăng nhập bằng tài khoản sinh viên để mua bán giáo trình, thuê thiết bị học tập và ký hợp đồng điện tử minh bạch.</p>
+    </div>
+    <div class="demo" th:if="${demoEnabled and !#lists.isEmpty(demoAccounts)}">
+      <h4>Đăng nhập nhanh · tài khoản mẫu</h4>
+      <form th:each="u : ${demoAccounts}" th:action="@{/login/quick}" method="post">
+        <input type="hidden" name="email" th:value="${u.email}">
+        <input type="hidden" name="next" th:value="${next}">
+        <button type="submit">
+          <span class="avatar" th:text="${u.initials}">AB</span>
+          <span><b th:text="${u.fullName}">Tên</b><small th:text="${u.roleName + ' · ' + u.email}">Vai trò</small></span>
+        </button>
+      </form>
+    </div>
+  </section>
+  <section class="auth-form">
+    <div class="box">
+      <div class="flash ok" th:if="${flashOk != null}"><span th:text="${flashOk}"></span></div>
+      <div class="flash err" th:if="${flashError != null}"><span th:text="${flashError}"></span></div>
+      <div class="eyebrow">Chào mừng trở lại</div>
+      <h2>Đăng nhập</h2>
+      <form th:action="@{/login}" method="post" class="grid" style="gap:16px;margin-top:20px">
+        <input type="hidden" name="next" th:value="${next}">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required placeholder="minhanh@ued.udn.vn" autocomplete="username"></div>
+        <div class="field"><label for="password">Mật khẩu</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+        <p class="hint" th:if="${demoEnabled}">Mật khẩu mặc định của các tài khoản mẫu là <b>123456</b>.</p>
+        <button class="btn dark block" type="submit">Đăng nhập</button>
+      </form>
+      <p class="sw">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký sinh viên</a> · <a th:href="@{/products}">Xem chợ</a></p>
+    </div>
+  </section>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

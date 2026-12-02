@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Kiểm duyệt tin đăng', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Nghiệp vụ</div><h1>Kiểm duyệt tin đăng</h1><p>Xem ảnh và mô tả, đối chiếu quy định rồi duyệt hoặc từ chối kèm lý do để người đăng chỉnh sửa.</p></div>
+  <span class="badge b-warn"><span th:text="${#lists.size(pending)}">0</span> tin chờ duyệt</span></div>
+
+<div class="pgrid" th:if="${!#lists.isEmpty(pending)}">
+  <article class="pcard" th:each="p : ${pending}">
+    <a class="pimg" th:href="@{/products/{id}(id=${p.productId})}" target="_blank">
+      <img th:src="@{${p.coverUrl}}" alt="" loading="lazy">
+      <span class="tag" th:classappend="${p.rent} ? 'tag-rent' : 'tag-sell'" th:text="${p.rent} ? 'Cho thuê' : 'Đăng bán'">Bán</span>
+      <span class="cond" th:text="${#lists.size(p.images)} + ' ảnh'">1 ảnh</span></a>
+    <div class="pbody">
+      <div class="pcat" th:text="${p.category.categoryName}">DM</div>
+      <h3 th:text="${p.productName}">Tên</h3>
+      <div class="pmeta">Người đăng: <b th:text="${p.owner.fullName}">Tên</b> · SL <b th:text="${p.quantity}">1</b> · <span th:text="${p.itemCondition}">TT</span></div>
+      <p class="small muted" th:text="${#strings.abbreviate(p.description, 110)}">Mô tả</p>
+      <div class="price"><span th:text="${@fmt.money(p.price)}">0đ</span> <small th:if="${p.rent}">/ ngày</small></div></div>
+    <div class="pactions">
+      <form th:action="@{/staff/moderation/{id}/approve(id=${p.productId})}" method="post"><button class="btn ok sm" type="submit">Duyệt</button></form>
+      <button class="btn bad sm" type="button" data-dialog="rejectDlg" th:attr="data-action=@{/staff/moderation/{id}/reject(id=${p.productId})}" data-title="Từ chối tin đăng">Từ chối</button>
+    </div>
+  </article>
+</div>
+<div class="card empty" th:if="${#lists.isEmpty(pending)}">Không còn tin nào chờ duyệt. Làm tốt lắm!</div>
+
+<div class="sec-title"><h2>Lịch sử kiểm duyệt gần đây</h2></div>
+<div class="card" th:if="${!#lists.isEmpty(logs)}"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Thời gian</th><th>Tin đăng</th><th>Hành động</th><th>Người thực hiện</th><th>Lý do</th></tr></thead>
+  <tbody><tr th:each="l : ${logs}">
+    <td class="small nowrap" th:text="${@fmt.dt(l.createdAt)}">t</td><td class="wrap" th:text="${l.product.productName}">SP</td>
+    <td><span class="badge" th:classappend="${l.action == 'APPROVE' or l.action == 'RESTORE'} ? 'b-ok' : 'b-bad'"
+      th:text="${l.action == 'APPROVE' ? 'Duyệt' : (l.action == 'REJECT' ? 'Từ chối' : (l.action == 'HIDE' ? 'Gỡ tin' : 'Khôi phục'))}">Duyệt</span></td>
+    <td th:text="${l.staff.fullName}">NV</td><td class="wrap small" th:text="${l.reason ?: '—'}">—</td></tr></tbody></table></div></div>
+<div class="card empty" th:if="${#lists.isEmpty(logs)}">Chưa có thao tác kiểm duyệt nào.</div>
+
+<dialog id="rejectDlg"><form method="post" class="dlg"><h3 data-dialog-title>Từ chối tin đăng</h3>
+  <p class="muted small">Lý do sẽ hiển thị cho người đăng để họ chỉnh sửa và gửi lại.</p>
+  <textarea name="reason" required minlength="5" placeholder="VD: Ảnh chưa rõ tình trạng sản phẩm, mô tả thiếu phụ kiện…"></textarea>
+  <div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn line" type="button" data-close>Đóng</button><button class="btn bad" type="submit">Xác nhận từ chối</button></div></form></dialog>
+</th:block>
+</body>
+</html>

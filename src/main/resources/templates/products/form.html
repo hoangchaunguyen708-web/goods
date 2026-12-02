@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Đăng sản phẩm', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow" th:text="${product == null} ? 'Tin đăng mới' : 'Chỉnh sửa tin'">Tin đăng</div>
+  <h1 th:text="${product == null} ? 'Đăng sản phẩm mới' : 'Chỉnh sửa sản phẩm'">Đăng sản phẩm</h1>
+  <p>Tin đăng sẽ hiển thị trên chợ sau khi nhân viên kiểm duyệt phê duyệt. Hãy chụp ảnh thật, rõ tình trạng sản phẩm.</p></div></div>
+
+<form id="productForm" class="card form" enctype="multipart/form-data" method="post"
+      th:action="${product == null} ? @{/my/products} : @{/my/products/{id}(id=${product.productId})}">
+
+  <div class="field full">
+    <label>Ảnh sản phẩm <span class="hint">· tối đa <span th:text="${maxImages}">6</span> ảnh, mỗi ảnh ≤ 5MB (JPG, PNG, WEBP, GIF). Còn có thể thêm <b id="imgCount" th:text="${maxImages}">6</b> ảnh.</span></label>
+    <label class="uploader" id="uploader" for="imgInput" th:attr="data-max=${maxImages}" style="text-transform:none;letter-spacing:0;font-weight:500">
+      <svg viewBox="0 0 24 24"><use href="#i-upload"/></svg>
+      <div style="margin-top:8px"><b>Bấm để chọn ảnh</b> hoặc kéo thả ảnh vào đây</div>
+      <div class="hint">Ảnh đầu tiên sẽ là ảnh bìa của tin đăng</div>
+      <input id="imgInput" type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+    </label>
+    <div class="previews" id="previews">
+      <th:block th:if="${product != null}">
+        <div class="pv old" th:each="im : ${product.gallery}">
+          <img th:src="@{${im.imageUrl}}" alt="">
+          <div class="lbl">
+            <label><input type="radio" name="coverId" th:value="${im.imageId}" th:checked="${im.cover}"> Ảnh bìa</label>
+            <label><input type="checkbox" name="removeImageIds" th:value="${im.imageId}"> Xóa</label>
+          </div>
+        </div>
+      </th:block>
+    </div>
+  </div>
+
+  <div class="field full"><label>Tên sản phẩm</label>
+    <input name="name" required maxlength="200" th:value="${product?.productName}" placeholder="VD: Giáo trình Giải tích 1, Máy tính Casio fx-580…"></div>
+  <div class="field"><label>Danh mục</label>
+    <select name="categoryId" required>
+      <option th:each="c : ${categories}" th:value="${c.categoryId}" th:text="${c.categoryName}"
+              th:selected="${product != null and product.category.categoryId == c.categoryId}"></option></select></div>
+  <div class="field"><label>Hình thức giao dịch</label>
+    <select name="type" id="typeSel" required>
+      <option value="SELL" th:selected="${product != null and product.sell}">Bán</option>
+      <option value="RENT" th:selected="${product != null and product.rent}">Cho thuê</option></select></div>
+  <div class="field"><label>Giá bán / giá thuê mỗi ngày (VNĐ)</label>
+    <input type="number" name="price" min="1000" required th:value="${product?.price}" placeholder="50000"></div>
+  <div class="field"><label>Số lượng</label>
+    <input type="number" name="quantity" min="1" max="999" required th:value="${product != null} ? ${product.quantity} : 1"></div>
+  <div class="field"><label>Tình trạng đồ dùng</label>
+    <select name="condition" required>
+      <option th:each="c : ${conditions}" th:value="${c}" th:text="${c}" th:selected="${product != null and product.itemCondition == c}"></option></select></div>
+  <div class="field hidden" id="depositBox"><label>Tiền cọc tối thiểu (khi cho thuê)</label>
+    <input type="number" name="deposit" min="0" th:value="${product != null and product.rent} ? ${product.depositDefault} : ''" placeholder="Bỏ trống để dùng gợi ý: 10 lần giá thuê">
+    <span class="hint">Người thuê phải đặt cọc từ mức này trở lên.</span></div>
+  <div class="field full"><label>Mô tả chi tiết tình trạng &amp; phụ kiện đi kèm</label>
+    <textarea name="description" required minlength="10" th:text="${product?.description}" placeholder="Mô tả rõ tình trạng sử dụng, phụ kiện kèm theo…"></textarea></div>
+
+  <div class="actions full" style="justify-content:flex-end">
+    <a class="btn line" th:href="@{/my/products}">Hủy</a>
+    <button class="btn" type="submit" th:text="${product == null} ? 'Gửi tin đăng' : 'Lưu thay đổi'">Lưu</button>
+  </div>
+</form>
+</th:block>
+</body>
+</html>

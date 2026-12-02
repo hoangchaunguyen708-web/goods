@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Đồ dùng của tôi', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Tin đăng của bạn</div><h1>Đồ dùng của tôi</h1><p>Quản lý các sản phẩm bạn đăng bán hoặc cho thuê.</p></div>
+  <a class="btn" th:href="@{/my/products/new}">+ Đăng sản phẩm mới</a></div>
+
+<div class="pgrid" th:if="${!#lists.isEmpty(products)}">
+  <article class="pcard" th:each="p : ${products}" th:classappend="${p.soldOut} ? 'is-sold'">
+    <a class="pimg" th:href="@{/products/{id}(id=${p.productId})}">
+      <img th:src="@{${p.coverUrl}}" th:alt="${p.productName}" loading="lazy">
+      <span class="tag" th:classappend="${p.rent} ? 'tag-rent' : 'tag-sell'" th:text="${p.rent} ? 'Cho thuê' : 'Đăng bán'">Bán</span>
+      <span class="cond" th:text="${#lists.size(p.images)} + ' ảnh'">1 ảnh</span>
+    </a>
+    <div class="pbody">
+      <div><span class="badge" th:classappend="${'b-' + @fmt.tone(p.productStatus)}" th:text="${@fmt.productStatus(p.productStatus)}">Trạng thái</span></div>
+      <h3><a th:href="@{/products/{id}(id=${p.productId})}" th:text="${p.productName}">Tên</a></h3>
+      <div class="pmeta"><span th:text="${p.category.categoryName}">DM</span> · Còn <b th:text="${p.quantity}">1</b></div>
+      <div class="reject-note" th:if="${p.rejectionReason != null and (p.productStatus == 'REJECTED' or p.productStatus == 'HIDDEN')}"><b>Lý do:</b> <span th:text="${p.rejectionReason}"></span></div>
+      <div class="price"><span th:text="${@fmt.money(p.price)}">0đ</span> <small th:if="${p.rent}">/ ngày</small></div>
+    </div>
+    <div class="pactions" style="flex-wrap:wrap">
+      <a class="btn line sm" th:href="@{/my/products/{id}/edit(id=${p.productId})}">Sửa</a>
+      <form th:if="${p.productStatus == 'APPROVED' or p.productStatus == 'SOLD_OUT' or (p.productStatus == 'HIDDEN' and p.rejectionReason == null)}"
+            th:action="@{/my/products/{id}/hide(id=${p.productId})}" method="post">
+        <button class="btn line sm" type="submit" th:text="${p.productStatus == 'HIDDEN'} ? 'Hiện lại' : 'Ẩn tin'">Ẩn</button></form>
+      <form th:action="@{/my/products/{id}/delete(id=${p.productId})}" method="post" data-confirm="Xóa tin đăng này? Nếu đã có giao dịch, tin sẽ được ẩn để lưu lịch sử.">
+        <button class="btn bad sm" type="submit">Xóa</button></form>
+    </div>
+  </article>
+</div>
+<div class="card empty" th:if="${#lists.isEmpty(products)}">Bạn chưa đăng sản phẩm nào. Bấm “Đăng sản phẩm mới” để bắt đầu.</div>
+</th:block>
+</body>
+</html>

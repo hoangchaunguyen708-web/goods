@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Chi tiết đơn', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="muted small mb"><a th:href="${type == 'RENT'} ? @{/orders/rent} : @{/orders/buy}">← Quay lại danh sách đơn</a></div>
+<div class="page-head"><div>
+  <div class="eyebrow" th:text="${type == 'RENT'} ? 'Đơn thuê' : 'Đơn mua'">Đơn</div>
+  <h1 th:text="${order.orderCode}">MH000</h1>
+  <p>Tạo lúc <span th:text="${@fmt.dt(order.createdAt)}">ngày</span></p></div>
+  <span class="badge" th:classappend="${'b-' + @fmt.tone(order.orderStatus)}" th:text="${@fmt.orderStatus(order.orderStatus, order.orderType)}">Trạng thái</span></div>
+
+<div class="grid split">
+  <div class="grid" style="align-content:start">
+    <div class="card">
+      <h3>Sản phẩm</h3>
+      <div style="display:flex;gap:16px;align-items:center">
+        <img th:src="@{${order.item.product.coverUrl}}" alt="" style="width:120px;height:90px;object-fit:cover;border-radius:8px;background:var(--ink)">
+        <div><a class="serif" style="font-size:18px;font-weight:600" th:href="@{/products/{id}(id=${order.item.product.productId})}" th:text="${order.productName}">SP</a>
+          <div class="muted small" th:text="${order.item.product.category.categoryName + ' · ' + order.item.product.itemCondition}">DM</div></div>
+      </div>
+      <dl class="facts">
+        <dt>Số lượng</dt><dd th:text="${order.quantity}">1</dd>
+        <dt th:text="${type == 'RENT'} ? 'Giá thuê / ngày' : 'Đơn giá'">Đơn giá</dt><dd th:text="${@fmt.money(order.item.unitPrice)}">0đ</dd>
+        <th:block th:if="${type == 'RENT' and order.rental != null}">
+          <dt>Thời gian thuê</dt><dd><span th:text="${@fmt.d(order.rental.startDate)}">a</span> → <span th:text="${@fmt.d(order.rental.endDate)}">b</span> (<span th:text="${order.rental.days}">1</span> ngày)
+            <span class="badge b-bad" th:if="${order.rental.overdue}">Quá hạn trả</span></dd>
+          <dt>Tiền đặt cọc</dt><dd><span th:text="${@fmt.money(order.rental.depositAmount)}">0đ</span> · <span th:text="${@fmt.depositStatus(order.rental.depositStatus)}">Chưa</span></dd>
+          <dt>Địa điểm bàn giao</dt><dd th:text="${order.rental.handoverPlace}">Nơi</dd>
+          <dt th:if="${order.rental.handoverAt != null}">Đã bàn giao</dt><dd th:if="${order.rental.handoverAt != null}" th:text="${@fmt.dt(order.rental.handoverAt)}">t</dd>
+          <dt th:if="${order.rental.returnedAt != null}">Đã hoàn trả</dt><dd th:if="${order.rental.returnedAt != null}" th:text="${@fmt.dt(order.rental.returnedAt)}">t</dd>
+        </th:block>
+        <dt th:text="${type == 'RENT'} ? 'Phí thuê' : 'Thành tiền'">Tổng</dt><dd><b class="serif" style="font-size:20px" th:text="${@fmt.money(order.totalAmount)}">0đ</b></dd>
+        <dt th:if="${order.note != null}">Lời nhắn</dt><dd th:if="${order.note != null}" th:text="${order.note}">ghi chú</dd>
+      </dl>
+      <div class="notice" th:if="${order.contract != null}">Hợp đồng điện tử:
+        <a class="link" th:href="@{/contracts/{c}(c=${order.contract.contractCode})}" th:text="${order.contract.contractCode}">HD</a> —
+        <span th:text="${@fmt.contractStatus(order.contract.contractStatus)}">Trạng thái</span></div>
+    </div>
+
+    <div class="card" th:if="${isBuyer or isSeller}">
+      <h3>Thao tác</h3>
+      <!-- MUA -->
+      <th:block th:if="${type == 'BUY'}">
+        <div class="actions" th:if="${isSeller and order.orderStatus == 'PENDING'}">
+          <form th:action="@{/orders/buy/{c}/confirm(c=${order.orderCode})}" method="post"><button class="btn ok" type="submit">Xác nhận bán</button></form>
+          <button class="btn bad" type="button" data-dialog="reasonDlg" th:attr="data-action=@{/orders/buy/{c}/reject(c=${order.orderCode})}" data-title="Từ chối yêu cầu mua">Từ chối</button>
+        </div>
+        <div class="actions" th:if="${isSeller and order.orderStatus == 'CONFIRMED'}">
+          <form th:action="@{/orders/buy/{c}/complete(c=${order.orderCode})}" method="post" data-confirm="Xác nhận đã giao hàng và hoàn tất giao dịch?"><button class="btn ok" type="submit">Đã giao hàng · Hoàn tất</button></form></div>
+        <div class="actions" th:if="${isBuyer and order.orderStatus == 'PENDING'}">
+          <form th:action="@{/orders/buy/{c}/cancel(c=${order.orderCode})}" method="post" data-confirm="Hủy yêu cầu mua này?"><button class="btn bad" type="submit">Hủy yêu cầu</button></form></div>
+      </th:block>
+      <!-- THUÊ -->
+      <th:block th:if="${type == 'RENT'}">
+        <div class="actions" th:if="${isSeller and order.orderStatus == 'PENDING'}">
+          <form th:action="@{/orders/rent/{c}/confirm(c=${order.orderCode})}" method="post"><button class="btn ok" type="submit">Xác nhận &amp; lập hợp đồng</button></form>
+          <button class="btn bad" type="button" data-dialog="reasonDlg" th:attr="data-action=@{/orders/rent/{c}/reject(c=${order.orderCode})}" data-title="Từ chối yêu cầu thuê">Từ chối</button>
+        </div>
+        <div class="actions" th:if="${isBuyer and order.orderStatus == 'PENDING'}">
+          <form th:action="@{/orders/rent/{c}/cancel(c=${order.orderCode})}" method="post" data-confirm="Hủy yêu cầu thuê này?"><button class="btn bad" type="submit">Hủy yêu cầu</button></form></div>
+        <div class="actions" th:if="${order.orderStatus == 'CONFIRMED'}">
+          <a class="btn" th:if="${order.contract != null}" th:href="@{/contracts/{c}(c=${order.contract.contractCode})}">Mở hợp đồng để ký</a>
+          <button class="btn ok" type="button" th:if="${isSeller}" data-dialog="reasonDlg" th:attr="data-action=@{/orders/rent/{c}/handover(c=${order.orderCode})}" data-title="Bàn giao đồ &amp; nhận cọc">Bàn giao &amp; nhận cọc</button>
+        </div>
+        <div class="actions" th:if="${order.orderStatus == 'IN_PROGRESS'}">
+          <button class="btn ok" type="button" data-dialog="reasonDlg" th:attr="data-action=@{/orders/rent/{c}/return(c=${order.orderCode})}" data-title="Xác nhận đã hoàn trả đồ">Xác nhận đã trả đồ</button></div>
+        <p class="muted small" th:if="${isBuyer and order.orderStatus == 'CONFIRMED'}">Cả hai bên cần ký hợp đồng; sau đó chủ đồ sẽ ghi nhận bàn giao và nhận cọc.</p>
+      </th:block>
+      <p class="muted small" th:if="${order.orderStatus == 'COMPLETED' or order.orderStatus == 'REJECTED' or order.orderStatus == 'CANCELLED'}">Đơn đã kết thúc, không còn thao tác khả dụng.</p>
+    </div>
+  </div>
+
+  <div class="grid" style="align-content:start">
+    <div class="card"><h3>Các bên liên quan</h3>
+      <p><span class="role" th:text="${type == 'RENT'} ? 'Người thuê' : 'Người mua'">Mua</span><br><b th:text="${order.buyer.fullName}">Tên</b><br>
+        <span class="muted small" th:text="${order.buyer.studentCode + ' · ' + order.buyer.faculty}">MSSV</span><br><span class="small" th:text="${order.buyer.phone}"></span></p>
+      <p><span class="role" th:text="${type == 'RENT'} ? 'Chủ đồ' : 'Người bán'">Bán</span><br><b th:text="${order.seller.fullName}">Tên</b><br>
+        <span class="muted small" th:text="${order.seller.studentCode + ' · ' + order.seller.faculty}">MSSV</span><br><span class="small" th:text="${order.seller.phone}"></span></p></div>
+    <div class="card"><h3>Lịch sử trạng thái</h3>
+      <ul class="timeline"><li th:each="h : ${history}">
+        <b th:text="${@fmt.orderStatus(h.status, order.orderType)}">TT</b><br>
+        <span th:if="${h.note != null}" th:text="${h.note}">ghi chú</span><br>
+        <small><span th:text="${h.actor}">Ai</span> · <span th:text="${@fmt.dt(h.at)}">giờ</span></small></li></ul></div>
+  </div>
+</div>
+
+<dialog id="reasonDlg"><form method="post" class="dlg"><h3 data-dialog-title>Nhập ghi chú</h3>
+  <p class="muted small">Ghi chú sẽ được lưu trong lịch sử đơn (không bắt buộc).</p>
+  <textarea name="reason" placeholder="Ghi chú / lý do…"></textarea>
+  <div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn line" type="button" data-close>Đóng</button><button class="btn" type="submit">Xác nhận</button></div></form></dialog>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Chi tiết yêu cầu', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="muted small mb"><a th:href="${canHandle} ? (${me.admin} ? @{/admin/monitor} : @{/staff/reports}) : @{/support}">← Quay lại danh sách</a></div>
+<div class="page-head"><div><div class="eyebrow" th:text="${req.topic}">Chủ đề</div><h1 th:text="${req.supportCode}">PH001</h1>
+  <p>Gửi bởi <b th:text="${req.requester.fullName}">Tên</b> lúc <span th:text="${@fmt.dt(req.createdAt)}">t</span></p></div>
+  <span class="badge" th:classappend="${'b-' + @fmt.tone(req.supportStatus)}" th:text="${@fmt.supportStatus(req.supportStatus)}">Trạng thái</span></div>
+
+<div class="grid split">
+  <div class="grid" style="align-content:start">
+    <div class="card"><h3>Nội dung phản ánh</h3>
+      <dl class="facts" style="margin-top:0">
+        <dt>Đối tượng</dt><dd th:text="${req.targetNote ?: '—'}">—</dd>
+        <dt th:if="${req.relatedOrder != null}">Đơn liên quan</dt><dd th:if="${req.relatedOrder != null}" th:text="${req.relatedOrder.orderCode + ' · ' + req.relatedOrder.productName}">đơn</dd>
+        <dt th:if="${req.relatedProduct != null}">Tin liên quan</dt><dd th:if="${req.relatedProduct != null}"><a class="link" th:href="@{/products/{p}(p=${req.relatedProduct.productId})}" th:text="${req.relatedProduct.productName}">SP</a></dd>
+        <dt>Người phụ trách</dt><dd th:text="${req.assignedStaff != null} ? ${req.assignedStaff.fullName} : 'Chưa phân công'">—</dd>
+      </dl>
+      <p style="white-space:pre-line" th:text="${req.content}">Nội dung</p></div>
+
+    <div class="card thread"><h3>Trao đổi &amp; ghi chú xử lý</h3>
+      <div class="empty" th:if="${#lists.isEmpty(req.replies)}">Chưa có phản hồi nào.</div>
+      <div class="msg" th:each="m : ${req.sortedReplies}" th:classappend="${m.sender.userId != req.requester.userId} ? 'staff'">
+        <header><b th:text="${m.sender.fullName + ' · ' + m.sender.roleName}">Ai</b><span th:text="${@fmt.dt(m.createdAt)}">t</span></header>
+        <div style="white-space:pre-line" th:text="${m.replyContent}">nội dung</div></div>
+      <form th:if="${req.supportStatus != 'CLOSED' and (isRequester or !canHandle)}" th:action="@{/support/{c}/reply(c=${req.supportCode})}" method="post" class="grid" style="gap:10px;margin-top:10px">
+        <textarea name="text" required placeholder="Bổ sung thông tin…" style="min-height:70px"></textarea>
+        <button class="btn dark" type="submit" style="justify-self:start">Gửi phản hồi</button></form>
+    </div>
+  </div>
+
+  <div class="card" th:if="${canHandle}" style="align-self:start">
+    <h3>Xử lý yêu cầu</h3>
+    <form th:action="@{/support/{c}/handle(c=${req.supportCode})}" method="post" class="grid" style="gap:14px">
+      <div class="field"><label>Trạng thái</label><select name="status">
+        <option value="WAITING" th:selected="${req.supportStatus == 'WAITING'}">Chờ xử lý</option>
+        <option value="PROCESSING" th:selected="${req.supportStatus == 'PROCESSING'}">Đang xử lý</option>
+        <option value="RESOLVED" th:selected="${req.supportStatus == 'RESOLVED'}">Đã xử lý</option>
+        <option value="CLOSED" th:selected="${req.supportStatus == 'CLOSED'}">Đóng</option></select></div>
+      <div class="field"><label>Phân công người phụ trách</label><select name="assigneeId">
+        <option value="">Giữ nguyên / tự nhận</option>
+        <option th:each="u : ${staffList}" th:value="${u.userId}" th:text="${u.fullName}" th:selected="${req.assignedStaff != null and req.assignedStaff.userId == u.userId}"></option></select></div>
+      <div class="field"><label>Ghi chú / phương án giải quyết</label><textarea name="note" required placeholder="Ghi rõ đã làm gì, cần bên nào bổ sung…"></textarea></div>
+      <button class="btn" type="submit">Lưu xử lý</button></form>
+  </div>
+</div>
+</th:block>
+</body>
+</html>

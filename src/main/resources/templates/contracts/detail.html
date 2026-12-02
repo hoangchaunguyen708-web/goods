@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Hợp đồng thuê', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="muted small mb"><a th:href="@{/contracts}">← Danh sách hợp đồng</a></div>
+<div class="page-head"><div><div class="eyebrow">Hợp đồng điện tử</div><h1 th:text="${contract.contractCode}">HD</h1>
+  <p>Đơn thuê <a class="link" th:href="@{/orders/rent/{o}(o=${contract.order.orderCode})}" th:text="${contract.order.orderCode}">TH</a></p></div>
+  <div class="actions"><span class="badge" th:classappend="${'b-' + @fmt.tone(contract.contractStatus)}" th:text="${@fmt.contractStatus(contract.contractStatus)}">Trạng thái</span>
+  <button class="btn line" id="printBtn" type="button">In / Xuất PDF</button></div></div>
+
+<div class="contract-paper contract-document">
+  <div class="c-head">
+    <div class="c-nation">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+    <div class="c-motto">Độc lập – Tự do – Hạnh phúc</div>
+    <div class="c-title">HỢP ĐỒNG THUÊ TÀI SẢN</div>
+    <div class="c-code">Số: <b th:text="${contract.contractCode}">HD</b> · Ngày lập: <span th:text="${@fmt.date(contract.createdAt)}">ngày</span></div>
+  </div>
+  <p class="contract-intro">Hôm nay, các bên tham gia giao dịch trên nền tảng UED Market thống nhất xác lập hợp đồng thuê tài sản với các nội dung và điều khoản dưới đây.</p>
+
+  <h4 class="contract-section-title">I. THÔNG TIN CÁC BÊN</h4>
+  <div class="contract-parties">
+    <section class="contract-party"><div class="party-label">BÊN A · BÊN CHO THUÊ</div><h3 th:text="${contract.lessor.fullName}">Bên A</h3>
+      <p><b>MSSV:</b> <span th:text="${contract.lessor.studentCode}">—</span></p>
+      <p><b>Khoa:</b> <span th:text="${contract.lessor.faculty}">—</span></p>
+      <p><b>Email:</b> <span th:text="${contract.lessor.email}">—</span></p></section>
+    <section class="contract-party"><div class="party-label">BÊN B · BÊN THUÊ</div><h3 th:text="${contract.lessee.fullName}">Bên B</h3>
+      <p><b>MSSV:</b> <span th:text="${contract.lessee.studentCode}">—</span></p>
+      <p><b>Khoa:</b> <span th:text="${contract.lessee.faculty}">—</span></p>
+      <p><b>Email:</b> <span th:text="${contract.lessee.email}">—</span></p></section>
+  </div>
+
+  <h4 class="contract-section-title">II. THÔNG TIN TÀI SẢN VÀ GIAO DỊCH</h4>
+  <table class="ctable contract-table" th:if="${rental != null}">
+    <thead><tr><th>Tài sản</th><th>SL</th><th>Thời hạn thuê</th></tr></thead>
+    <tbody><tr><td th:text="${contract.order.productName}">Sản phẩm</td><td th:text="${contract.order.quantity}">1</td>
+      <td><span th:text="${@fmt.d(rental.startDate)}">Từ</span> – <span th:text="${@fmt.d(rental.endDate)}">Đến</span> (<span th:text="${rental.days}">1</span> ngày)</td></tr></tbody>
+  </table>
+  <div class="contract-financial" th:if="${rental != null}">
+    <div><span>Đơn giá / ngày</span><b th:text="${@fmt.money(rental.dailyPrice)}">0đ</b></div>
+    <div><span>Tổng tiền thuê</span><b th:text="${@fmt.money(contract.order.totalAmount)}">0đ</b></div>
+    <div><span>Tiền đặt cọc</span><b th:text="${@fmt.money(rental.depositAmount)}">0đ</b></div>
+    <div><span>Địa điểm bàn giao</span><b th:text="${rental.handoverPlace}">—</b></div>
+  </div>
+
+  <h4 class="contract-section-title">III. ĐIỀU KHOẢN THỎA THUẬN</h4>
+  <div class="clauses contract-clauses" th:text="${contract.contractContent}">Nội dung hợp đồng</div>
+  <p class="contract-confirm">Hai bên xác nhận đã đọc, hiểu rõ nội dung hợp đồng, tự nguyện đồng ý với các điều khoản và chịu trách nhiệm về thông tin, chữ ký điện tử của mình.</p>
+
+  <h4 class="contract-section-title">IV. XÁC NHẬN VÀ CHỮ KÝ ĐIỆN TỬ</h4>
+  <div class="signs contract-signs">
+    <section class="sign-box contract-sign-box">
+      <div class="sign-role">ĐẠI DIỆN BÊN A · BÊN CHO THUÊ</div><b class="sign-name" th:text="${contract.lessor.fullName}">Bên A</b>
+      <div th:with="s=${contract.lessorSignature}">
+        <img class="sign-img" th:if="${s != null and s.signed and s.signatureImage != null}" th:src="${s.signatureImage}" alt="Chữ ký điện tử bên A">
+        <div class="sign-typed" th:if="${s != null and s.signed and s.signatureImage == null}" th:text="${contract.lessor.fullName}">A</div>
+        <div class="sign-pending" th:if="${s == null or !s.signed}">Chưa ký · Chờ xác nhận</div>
+        <div class="small muted" th:if="${s != null and s.signed}">Đã ký lúc <span th:text="${@fmt.dt(s.signedAt)}">t</span></div>
+      </div>
+      <div class="signature-action" th:if="${isLessor and canSign}">
+        <p class="signature-hint">Vẽ chữ ký của Bên A trong khung bên dưới</p><canvas class="pad" id="signPad" aria-label="Khung ký tên bên A"></canvas>
+        <form id="signForm" th:action="@{/contracts/{c}/sign(c=${contract.contractCode})}" method="post">
+          <input type="hidden" name="signature" value=""><div class="actions mt">
+            <button class="btn line sm" type="button" id="padClear">Xóa chữ ký</button><button class="btn sm" type="submit">Xác nhận ký Bên A</button>
+          </div>
+        </form>
+      </div>
+      <div class="signature-action" th:if="${isLessor and !canSign}"></div>
+    </section>
+    <section class="sign-box contract-sign-box">
+      <div class="sign-role">ĐẠI DIỆN BÊN B · BÊN THUÊ</div><b class="sign-name" th:text="${contract.lessee.fullName}">Bên B</b>
+      <div th:with="s=${contract.lesseeSignature}">
+        <img class="sign-img" th:if="${s != null and s.signed and s.signatureImage != null}" th:src="${s.signatureImage}" alt="Chữ ký điện tử bên B">
+        <div class="sign-typed" th:if="${s != null and s.signed and s.signatureImage == null}" th:text="${contract.lessee.fullName}">B</div>
+        <div class="sign-pending" th:if="${s == null or !s.signed}">Chưa ký · Chờ xác nhận</div>
+        <div class="small muted" th:if="${s != null and s.signed}">Đã ký lúc <span th:text="${@fmt.dt(s.signedAt)}">t</span></div>
+      </div>
+      <div class="signature-action" th:if="${isLessee and canSign}">
+        <p class="signature-hint">Vẽ chữ ký của Bên B trong khung bên dưới</p><canvas class="pad" id="signPad" aria-label="Khung ký tên bên B"></canvas>
+        <form id="signForm" th:action="@{/contracts/{c}/sign(c=${contract.contractCode})}" method="post">
+          <input type="hidden" name="signature" value=""><div class="actions mt">
+            <button class="btn line sm" type="button" id="padClear">Xóa chữ ký</button><button class="btn sm" type="submit">Xác nhận ký Bên B</button>
+          </div>
+        </form>
+      </div>
+      <div class="signature-action" th:if="${isLessee and !canSign}"></div>
+    </section>
+  </div>
+  <div class="contract-footer"><span>UED MARKET · HỢP ĐỒNG ĐIỆN TỬ</span><span th:text="${contract.contractCode}">HD</span></div>
+</div>
+</th:block>
+</body>
+</html>

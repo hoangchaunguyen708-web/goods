@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Bảng điều khiển', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow" th:text="${me.roleName}">Quản trị</div><h1>Xin chào, <span th:text="${me.fullName}">Tên</span></h1>
+  <p>Trung tâm điều hành &amp; giám sát hệ thống UED Market</p></div></div>
+<div class="grid g4 mb">
+  <div class="stat"><span>Tài khoản</span><strong th:text="${s.userCount}">0</strong><small><span th:text="${s.activeUsers}">0</span> đang hoạt động</small></div>
+  <div class="stat"><span>Tổng tin đăng</span><strong th:text="${s.productCount}">0</strong><small><span th:text="${s.shown}">0</span> hiển thị</small></div>
+  <div class="stat"><span>Hợp đồng điện tử</span><strong th:text="${s.contractCount}">0</strong><small>giao dịch cho thuê</small></div>
+  <div class="stat"><span>Tỷ lệ xử lý báo cáo</span><strong><span th:text="${s.rate}">0</span>%</strong><small><span th:text="${s.resolved}">0</span>/<span th:text="${s.ticketTotal}">0</span> hoàn tất</small></div>
+</div>
+<div class="grid g4 tiles">
+  <a th:href="@{/admin/users}"><div class="ico-box"><svg><use href="#i-users"/></svg></div><b>Quản lý tài khoản</b><small>Vai trò, khóa/mở, thêm mới</small></a>
+  <a th:href="@{/admin/stats}"><div class="ico-box"><svg><use href="#i-chart"/></svg></div><b>Thống kê &amp; báo cáo</b><small>Biểu đồ và tổng hợp</small></a>
+  <a th:href="@{/admin/monitor}"><div class="ico-box"><svg><use href="#i-radar"/></svg></div><b>Theo dõi báo cáo</b><small>Giám sát tiến độ</small></a>
+  <a th:href="@{/admin/moderation}"><div class="ico-box"><svg><use href="#i-shield"/></svg></div><b>Rà soát tin đăng</b><small>Kiểm soát mọi tin</small></a>
+</div>
+</th:block>
+</body>
+</html>

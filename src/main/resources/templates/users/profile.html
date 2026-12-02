@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Tài khoản của tôi', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Hồ sơ</div><h1>Tài khoản của tôi</h1><p>Cập nhật thông tin cá nhân và mật khẩu đăng nhập.</p></div></div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><h3>Thông tin cá nhân</h3>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px"><span class="avatar" style="width:56px;height:56px;font-size:18px" th:text="${me.initials}">AB</span>
+      <div><b th:text="${me.fullName}">Tên</b><br><span class="role" th:text="${me.roleName}">Vai trò</span></div></div>
+    <form th:action="@{/profile}" method="post" class="form">
+      <div class="field full"><label>Họ và tên</label><input name="fullName" th:value="${me.fullName}" required></div>
+      <div class="field"><label>Mã số</label><input name="studentCode" th:value="${me.studentCode}" required></div>
+      <div class="field"><label>Số điện thoại</label><input name="phone" th:value="${me.phone}" placeholder="09xx xxx xxx"></div>
+      <div class="field full"><label>Email</label><input name="email" type="email" th:value="${me.email}" required></div>
+      <div class="field full"><label>Khoa / đơn vị</label><input name="faculty" th:value="${me.faculty}" required></div>
+      <button class="btn dark full" type="submit">Lưu thông tin</button></form></div>
+  <div class="card"><h3>Đổi mật khẩu</h3>
+    <form th:action="@{/profile/password}" method="post" class="grid" style="gap:14px">
+      <div class="field"><label>Mật khẩu hiện tại</label><input name="oldPassword" type="password" required autocomplete="current-password"></div>
+      <div class="field"><label>Mật khẩu mới</label><input name="newPassword" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label>Nhập lại mật khẩu mới</label><input name="confirm" type="password" required minlength="6" autocomplete="new-password"></div>
+      <button class="btn" type="submit">Đổi mật khẩu</button></form></div>
+</div>
+</th:block>
+</body>
+</html>

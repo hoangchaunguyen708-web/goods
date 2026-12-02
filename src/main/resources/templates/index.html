@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Trang chủ', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<section class="hero">
+  <div class="eyebrow">UED STUDENT COMMUNITY</div>
+  <h1>Món đồ phù hợp,<br>ngay trong cộng đồng UED.</h1>
+  <p>Nơi sinh viên mua bán và cho thuê đồ dùng học tập, sinh hoạt một cách thuận tiện và tiết kiệm.</p>
+  <form class="hero-search" th:action="@{/products}" method="get">
+    <input name="q" placeholder="Bạn đang tìm món đồ nào?" aria-label="Tìm sản phẩm">
+    <button class="btn" type="submit">Tìm kiếm</button>
+  </form>
+  <div class="hero-note">Mua bán · Cho thuê · Kết nối sinh viên</div>
+</section>
+
+<div class="sec-title"><h2>Mới đăng gần đây</h2><a th:href="@{/products}">Xem tất cả →</a></div>
+<div class="pgrid" th:if="${!#lists.isEmpty(featured)}">
+  <th:block th:each="p : ${featured}"><article th:replace="~{fragments/ui :: productCard(${p})}"></article></th:block>
+</div>
+<div class="empty" th:if="${#lists.isEmpty(featured)}">Chưa có sản phẩm nào được duyệt.</div>
+
+<div class="steps">
+  <div class="step"><div class="n">01</div><h3>Đăng tin có ảnh thật</h3><p class="muted">Tải tối đa 6 ảnh cho mỗi sản phẩm. Nhân viên kiểm duyệt sẽ xem xét trước khi tin hiển thị.</p></div>
+  <div class="step"><div class="n">02</div><h3>Gửi yêu cầu mua / thuê</h3><p class="muted">Số lượng được giữ chỗ ngay khi có yêu cầu và tự hoàn lại nếu đơn bị từ chối hoặc hủy.</p></div>
+  <div class="step"><div class="n">03</div><h3>Ký hợp đồng điện tử</h3><p class="muted">Đơn thuê tự sinh hợp đồng, hai bên ký tay trực tiếp trên màn hình và in ra PDF khi cần.</p></div>
+</div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Hợp đồng thuê', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Hợp đồng điện tử</div><h1>Hợp đồng thuê</h1><p>Hợp đồng được sinh tự động khi chủ đồ xác nhận đơn thuê. Hai bên ký tay trực tiếp trên màn hình.</p></div></div>
+<div class="card" th:if="${!#lists.isEmpty(contracts)}"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Mã hợp đồng</th><th>Sản phẩm</th><th>Bên A (chủ đồ)</th><th>Bên B (người thuê)</th><th>Chữ ký</th><th>Trạng thái</th><th></th></tr></thead>
+  <tbody><tr th:each="c : ${contracts}">
+    <td><b th:text="${c.contractCode}">HD</b></td>
+    <td class="wrap" th:text="${c.order.productName}">SP</td>
+    <td th:text="${c.lessor.fullName}">A</td><td th:text="${c.lessee.fullName}">B</td>
+    <td class="small"><span th:text="${c.lessorSignature != null and c.lessorSignature.signed} ? 'A ✓' : 'A …'">A</span> · <span th:text="${c.lesseeSignature != null and c.lesseeSignature.signed} ? 'B ✓' : 'B …'">B</span></td>
+    <td><span class="badge" th:classappend="${'b-' + @fmt.tone(c.contractStatus)}" th:text="${@fmt.contractStatus(c.contractStatus)}">Trạng thái</span></td>
+    <td><a class="btn sm" th:href="@{/contracts/{c}(c=${c.contractCode})}">Xem &amp; ký</a></td>
+  </tr></tbody></table></div></div>
+<div class="card empty" th:if="${#lists.isEmpty(contracts)}">Chưa có hợp đồng nào. Hợp đồng xuất hiện sau khi một đơn thuê được xác nhận.</div>
+</th:block>
+</body>
+</html>

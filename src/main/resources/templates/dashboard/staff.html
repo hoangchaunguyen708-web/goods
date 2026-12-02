@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Bảng điều khiển', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow" th:text="${me.roleName}">Nhân viên</div><h1>Xin chào, <span th:text="${me.fullName}">Tên</span></h1>
+  <p th:text="${me.faculty + ' · Mã nhân viên ' + me.studentCode}">Đơn vị</p></div></div>
+<div class="grid g4 mb">
+  <div class="stat"><span>Tin chờ duyệt</span><strong th:text="${s.pendingProducts}">0</strong><small>cần kiểm duyệt</small></div>
+  <div class="stat"><span>Báo cáo chờ xử lý</span><strong th:text="${s.waiting}">0</strong><small>mới tiếp nhận</small></div>
+  <div class="stat"><span>Đang xử lý</span><strong th:text="${s.processing}">0</strong><small>đang giải quyết</small></div>
+  <div class="stat"><span>Đã xử lý</span><strong th:text="${s.resolved}">0</strong><small>hoàn tất phản hồi</small></div>
+</div>
+<div class="grid g2 tiles">
+  <a th:href="@{/staff/moderation}"><div class="ico-box"><svg><use href="#i-check"/></svg></div><b>Kiểm duyệt tin đăng</b><small>Xem ảnh, mô tả, duyệt hoặc từ chối kèm lý do</small></a>
+  <a th:href="@{/staff/reports}"><div class="ico-box"><svg><use href="#i-shield"/></svg></div><b>Xử lý báo cáo &amp; phản ánh</b><small>Phân công, ghi phương án và cập nhật trạng thái</small></a>
+</div>
+</th:block>
+</body>
+</html>

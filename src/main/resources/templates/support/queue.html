@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Báo cáo &amp; phản ánh', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div>
+  <div class="eyebrow" th:text="${mode == 'admin'} ? 'Giám sát' : 'Nghiệp vụ'">Nghiệp vụ</div>
+  <h1 th:text="${mode == 'admin'} ? 'Theo dõi xử lý báo cáo' : 'Xử lý báo cáo &amp; phản ánh'">Báo cáo</h1>
+  <p th:text="${mode == 'admin'} ? 'Giám sát toàn bộ yêu cầu, thời gian cập nhật và người phụ trách; nhắc xử lý các yêu cầu tồn đọng.' : 'Tiếp nhận, phân công và giải quyết các phản ánh của sinh viên.'">Mô tả</p></div>
+  <form method="get" class="actions" th:action="${mode == 'admin'} ? @{/admin/monitor} : @{/staff/reports}">
+    <select name="status" onchange="this.form.submit()" style="width:auto">
+      <option value="">Tất cả trạng thái</option>
+      <option value="WAITING" th:selected="${status == 'WAITING'}">Chờ xử lý</option>
+      <option value="PROCESSING" th:selected="${status == 'PROCESSING'}">Đang xử lý</option>
+      <option value="RESOLVED" th:selected="${status == 'RESOLVED'}">Đã xử lý</option>
+      <option value="CLOSED" th:selected="${status == 'CLOSED'}">Đã đóng</option></select></form></div>
+
+<div class="card" th:if="${!#lists.isEmpty(requests)}"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Mã</th><th>Người gửi</th><th>Chủ đề</th><th>Đối tượng</th><th>Phụ trách</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead>
+  <tbody><tr th:each="r : ${requests}">
+    <td><b th:text="${r.supportCode}">PH</b></td><td th:text="${r.requester.fullName}">Tên</td><td class="wrap" th:text="${r.topic}">Chủ đề</td>
+    <td class="small" th:text="${r.targetNote ?: '—'}">—</td>
+    <td th:text="${r.assignedStaff != null} ? ${r.assignedStaff.fullName} : 'Chưa phân công'">—</td>
+    <td><span class="badge" th:classappend="${'b-' + @fmt.tone(r.supportStatus)}" th:text="${@fmt.supportStatus(r.supportStatus)}">Trạng thái</span></td>
+    <td class="small nowrap" th:text="${@fmt.dt(r.updatedAt)}">t</td>
+    <td><div class="actions">
+      <a class="btn sm" th:href="@{/support/{c}(c=${r.supportCode})}" th:text="${mode == 'admin'} ? 'Can thiệp' : 'Xử lý'">Xử lý</a>
+      <form th:if="${mode == 'admin' and (r.supportStatus == 'WAITING' or r.supportStatus == 'PROCESSING')}" th:action="@{/admin/monitor/{c}/remind(c=${r.supportCode})}" method="post">
+        <button class="btn line sm" type="submit">Nhắc xử lý</button></form></div></td>
+  </tr></tbody></table></div></div>
+<div class="card empty" th:if="${#lists.isEmpty(requests)}">Không có yêu cầu nào ở trạng thái này.</div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Khung dùng chung: th:replace="~{fragments/layout :: app('Tiêu đề', ~{::content})}" -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="app(title, content)">
+<head th:replace="~{fragments/head :: head(${title})}"></head>
+<body class="is-public">
+<svg th:replace="~{fragments/icons :: icons}"></svg>
+
+<div class="shell">
+  <!-- ===== Thanh menu ngang (dùng chung cho khách và người đã đăng nhập) ===== -->
+  <header class="topnav">
+    <div class="topnav-in">
+      <a class="logo" th:href="@{/}">UED MARKET<i>.</i></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+      <nav class="mainnav" id="mainnav">
+        <a th:href="@{/}" th:classappend="${path == '/'} ? 'active'">Trang chủ</a>
+        <a th:href="@{/products}" th:classappend="${path == '/products' or path matches '/products/[0-9]+'} ? 'active'">Sản phẩm</a>
+
+        <th:block th:if="${me != null and me.student}">
+          <a th:href="@{/my/products}" th:classappend="${#strings.startsWith(path, '/my/')} ? 'active'">Tin đăng của tôi</a>
+          <a th:href="@{/orders/buy}" th:classappend="${#strings.startsWith(path, '/orders/buy')} ? 'active'">Đơn hàng</a>
+          <a th:href="@{/orders/rent}" th:classappend="${#strings.startsWith(path, '/orders/rent')} ? 'active'">Đơn thuê</a>
+        </th:block>
+        <th:block th:if="${me != null and me.staff}">
+          <a th:href="@{/staff/moderation}" th:classappend="${#strings.startsWith(path, '/staff/moderation')} ? 'active'">Kiểm duyệt</a>
+          <a th:href="@{/staff/reports}" th:classappend="${#strings.startsWith(path, '/staff/reports') or #strings.startsWith(path, '/support')} ? 'active'">Báo cáo</a>
+        </th:block>
+        <th:block th:if="${me != null and me.admin}">
+          <a th:href="@{/admin/users}" th:classappend="${#strings.startsWith(path, '/admin/users')} ? 'active'">Tài khoản</a>
+          <a th:href="@{/admin/stats}" th:classappend="${#strings.startsWith(path, '/admin/stats')} ? 'active'">Thống kê</a>
+          <a th:href="@{/admin/monitor}" th:classappend="${#strings.startsWith(path, '/admin/monitor')} ? 'active'">Theo dõi</a>
+          <a th:href="@{/admin/moderation}" th:classappend="${#strings.startsWith(path, '/admin/moderation')} ? 'active'">Rà soát</a>
+        </th:block>
+
+        <!-- Người đã đăng nhập -->
+        <th:block th:if="${me != null}">
+          <div class="acct-wrap">
+            <a href="#" class="acct-link" id="acct" th:text="${me.fullName}">Họ tên</a>
+            <div class="dropdown" id="acctMenu">
+              <a class="dd-item" th:href="@{/dashboard}"><span><b>Bảng điều khiển</b><small>Tổng quan tài khoản</small></span></a>
+              <a class="dd-item" th:if="${me.student}" th:href="@{/contracts}"><span><b>Hợp đồng thuê</b><small>Ký và xem hợp đồng điện tử</small></span></a>
+              <a class="dd-item" th:if="${me.student}" th:href="@{/support}"><span><b>Hỗ trợ &amp; phản ánh</b><small>Gửi và theo dõi yêu cầu</small></span></a>
+              <a class="dd-item" th:href="@{/profile}"><span><b>Hồ sơ cá nhân</b><small>Thông tin &amp; mật khẩu</small></span></a>
+              <th:block th:if="${!#lists.isEmpty(quickAccounts)}">
+                <div class="dd-sep"></div>
+                <h5>Chuyển nhanh tài khoản mẫu</h5>
+                <form th:each="u : ${quickAccounts}" th:action="@{/login/quick}" method="post">
+                  <input type="hidden" name="email" th:value="${u.email}">
+                  <button class="dd-item" type="submit">
+                    <span class="avatar" th:text="${u.initials}">AB</span>
+                    <span><b th:text="${u.fullName + (u.userId == me.userId ? ' ✓' : '')}">Tên</b><small th:text="${u.roleName}">Vai trò</small></span>
+                  </button>
+                </form>
+              </th:block>
+            </div>
+          </div>
+          <a class="btn nav-cta" th:if="${me.student}" th:href="@{/my/products/new}">+ Đăng tin</a>
+          <form class="logout-form" th:action="@{/logout}" method="post"><button class="nav-plain" type="submit">Đăng xuất</button></form>
+        </th:block>
+
+        <!-- Khách -->
+        <th:block th:if="${me == null}">
+          <a th:href="@{/login}">Đăng nhập</a>
+          <a class="btn nav-cta" th:href="@{/register}">Đăng ký</a>
+        </th:block>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="flash ok" th:if="${flashOk != null}"><span th:text="${flashOk}"></span><button type="button" onclick="this.parentNode.remove()">×</button></div>
+    <div class="flash err" th:if="${flashError != null}"><span th:text="${flashError}"></span><button type="button" onclick="this.parentNode.remove()">×</button></div>
+    <th:block th:replace="${content}"></th:block>
+  </main>
+  <footer class="foot">© UED Market · Trường ĐH Sư phạm – ĐH Đà Nẵng · Dự án học phần</footer>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

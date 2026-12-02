@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Khám phá sản phẩm', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Chợ UED</div><h1>Khám phá sản phẩm</h1>
+  <p>Đồ dùng học tập, giáo trình và thiết bị do sinh viên UED đăng bán hoặc cho thuê.</p></div>
+  <a class="btn" th:if="${me != null and me.student}" th:href="@{/my/products/new}">+ Đăng sản phẩm</a></div>
+
+<form class="toolbar" th:action="@{/products}" method="get">
+  <input name="q" th:value="${q}" placeholder="Tìm theo tên, ví dụ: giáo trinh, laptop, casio…">
+  <select name="cat" onchange="this.form.submit()"><option value="">Tất cả danh mục</option>
+    <option th:each="c : ${categories}" th:value="${c.categoryId}" th:text="${c.categoryName}" th:selected="${cat != null and cat == c.categoryId}"></option></select>
+  <select name="type" onchange="this.form.submit()"><option value="">Mua hoặc thuê</option>
+    <option value="SELL" th:selected="${type == 'SELL'}">Đang bán</option><option value="RENT" th:selected="${type == 'RENT'}">Cho thuê</option></select>
+  <select name="price" onchange="this.form.submit()"><option value="">Mọi mức giá</option>
+    <option value="50000" th:selected="${price != null and price == 50000}">Dưới 50.000đ</option>
+    <option value="100000" th:selected="${price != null and price == 100000}">Dưới 100.000đ</option>
+    <option value="500000" th:selected="${price != null and price == 500000}">Dưới 500.000đ</option>
+    <option value="2000000" th:selected="${price != null and price == 2000000}">Dưới 2.000.000đ</option></select>
+  <select name="sort" onchange="this.form.submit()">
+    <option value="">Mới nhất</option><option value="price_asc" th:selected="${sort == 'price_asc'}">Giá tăng dần</option>
+    <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá giảm dần</option></select>
+  <label class="check"><input type="checkbox" name="stock" value="true" th:checked="${stock}" onchange="this.form.submit()"> Chỉ còn hàng</label>
+  <button class="btn dark" type="submit">Tìm kiếm</button>
+  <a class="btn line" th:href="@{/products}">Xóa lọc</a>
+</form>
+
+<p class="muted small"><b th:text="${#lists.size(products)}">0</b> sản phẩm phù hợp</p>
+<div class="pgrid" th:if="${!#lists.isEmpty(products)}">
+  <th:block th:each="p : ${products}"><article th:replace="~{fragments/ui :: productCard(${p})}"></article></th:block>
+</div>
+<div class="card empty" th:if="${#lists.isEmpty(products)}">Không tìm thấy sản phẩm phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.</div>
+</th:block>
+</body>
+</html>

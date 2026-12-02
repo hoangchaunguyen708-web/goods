@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Bảng điều khiển', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow" th:text="${me.roleName}">Sinh viên</div><h1>Xin chào, <span th:text="${me.fullName}">Tên</span></h1>
+  <p th:text="${me.faculty + ' · MSSV ' + me.studentCode}">Khoa</p></div>
+  <a class="btn" th:href="@{/my/products/new}">+ Đăng sản phẩm</a></div>
+
+<div class="notice" th:if="${s.incomingBuy + s.incomingRent + s.needSign > 0}">
+  <b>Việc cần xử lý:</b>
+  <span th:if="${s.incomingBuy > 0}"> <a class="link" th:href="@{/orders/buy}"><span th:text="${s.incomingBuy}">1</span> yêu cầu mua</a> đang chờ bạn xác nhận.</span>
+  <span th:if="${s.incomingRent > 0}"> <a class="link" th:href="@{/orders/rent}"><span th:text="${s.incomingRent}">1</span> yêu cầu thuê</a> đang chờ bạn xác nhận.</span>
+  <span th:if="${s.needSign > 0}"> <a class="link" th:href="@{/contracts}"><span th:text="${s.needSign}">1</span> hợp đồng</a> chờ bạn ký.</span>
+</div>
+
+<div class="grid g4 mb">
+  <div class="stat"><span>Tin đang mở</span><strong th:text="${s.live}">0</strong><small>trên toàn chợ</small></div>
+  <div class="stat"><span>Đơn mua &amp; bán</span><strong th:text="${s.buyCount}">0</strong><small>liên quan tới bạn</small></div>
+  <div class="stat"><span>Đơn thuê</span><strong th:text="${s.rentCount}">0</strong><small>thuê &amp; cho thuê</small></div>
+  <div class="stat"><span>Hợp đồng</span><strong th:text="${s.contractCount}">0</strong><small>hợp đồng điện tử</small></div>
+</div>
+
+<div class="grid g4 tiles mb">
+  <a th:href="@{/products}"><div class="ico-box"><svg><use href="#i-grid"/></svg></div><b>Tìm đồ dùng</b><small>Giáo trình, thiết bị</small></a>
+  <a th:href="@{/my/products}"><div class="ico-box"><svg><use href="#i-box"/></svg></div><b>Đồ dùng của tôi</b><small><span th:text="${s.myProducts}">0</span> tin đăng</small></a>
+  <a th:href="@{/contracts}"><div class="ico-box"><svg><use href="#i-doc"/></svg></div><b>Hợp đồng thuê</b><small>Xem &amp; ký điện tử</small></a>
+  <a th:href="@{/support}"><div class="ico-box"><svg><use href="#i-help"/></svg></div><b>Hỗ trợ</b><small>Gửi phản ánh</small></a>
+</div>
+
+<div class="sec-title"><h2>Sản phẩm nổi bật</h2><a th:href="@{/products}">Xem tất cả →</a></div>
+<div class="pgrid"><th:block th:each="p : ${featured}"><article th:replace="~{fragments/ui :: productCard(${p})}"></article></th:block></div>
+</th:block>
+</body>
+</html>

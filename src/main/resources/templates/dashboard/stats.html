@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Thống kê &amp; báo cáo', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><h1>Thống kê &amp; báo cáo</h1><p>Tổng hợp tin đăng, đơn mua bán, đơn thuê, hợp đồng và tỷ lệ xử lý báo cáo toàn hệ thống.</p></div></div>
+<div class="grid g4 mb">
+  <div class="stat"><span>Tổng tin đăng</span><strong th:text="${s.productCount}">0</strong><small><span th:text="${s.shown}">0</span> hiển thị · <span th:text="${s.pendingProducts}">0</span> chờ duyệt</small></div>
+  <div class="stat"><span>Đơn mua &amp; thuê</span><strong th:text="${s.buyOrders + s.rentOrders}">0</strong><small><span th:text="${s.buyOrders}">0</span> mua · <span th:text="${s.rentOrders}">0</span> thuê</small></div>
+  <div class="stat"><span>Hợp đồng thuê</span><strong th:text="${s.contractCount}">0</strong><small>hợp đồng điện tử</small></div>
+  <div class="stat"><span>Xử lý báo cáo</span><strong><span th:text="${s.rate}">0</span>%</strong><small><span th:text="${s.resolved}">0</span>/<span th:text="${s.ticketTotal}">0</span> đã xử lý</small></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h3>Phân loại sản phẩm theo danh mục</h3>
+    <div class="bars">
+      <div class="bar-col" th:each="e : ${s.byCategory}">
+        <div class="bar" th:style="'height:' + ${e.value * 170 / s.maxCategory} + 'px'"></div>
+        <span th:text="${e.key}">Danh mục</span> <b th:text="'(' + ${e.value} + ')'">(0)</b>
+      </div>
+    </div></div>
+  <div class="card"><h3>Chỉ số vận hành</h3>
+    <dl class="facts" style="border:0;margin:0;padding:0">
+      <dt>Tổng tài khoản</dt><dd th:text="${s.userCount}">0</dd>
+      <dt>Tài khoản hoạt động</dt><dd th:text="${s.activeUsers}">0</dd>
+      <dt>Tin hiển thị / chờ duyệt</dt><dd><span th:text="${s.shown}">0</span> / <span th:text="${s.pendingProducts}">0</span></dd>
+      <dt>Đơn mua / Đơn thuê</dt><dd><span th:text="${s.buyOrders}">0</span> / <span th:text="${s.rentOrders}">0</span></dd>
+      <dt>Báo cáo hoàn tất</dt><dd><span th:text="${s.resolved}">0</span> / <span th:text="${s.ticketTotal}">0</span></dd>
+    </dl></div>
+</div>
+</th:block>
+</body>
+</html>

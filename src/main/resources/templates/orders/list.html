@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Đơn hàng', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div>
+  <div class="eyebrow" th:text="${type == 'RENT'} ? 'Thuê &amp; cho thuê' : 'Mua &amp; bán'">Đơn</div>
+  <h1 th:text="${type == 'RENT'} ? 'Đơn thuê' : 'Đơn mua &amp; bán'">Đơn hàng</h1>
+  <p th:text="${type == 'RENT'} ? 'Theo dõi các yêu cầu thuê bạn gửi đi và yêu cầu thuê đồ của bạn từ người khác.' : 'Lịch sử mua bán: các đơn bạn đặt mua và các yêu cầu mua sản phẩm bạn đăng.'">Mô tả</p></div>
+  <a class="btn" th:href="@{/products(type=${type == 'RENT' ? 'RENT' : 'SELL'})}">Tìm thêm sản phẩm</a></div>
+
+<div class="card" th:if="${!#lists.isEmpty(orders)}">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Vai trò của bạn</th><th>Đối tác</th>
+      <th th:if="${type == 'RENT'}">Thời gian thuê</th><th>SL</th><th class="right" th:text="${type == 'RENT'} ? 'Phí thuê' : 'Thành tiền'">Tiền</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
+    <tbody><tr th:each="o : ${orders}">
+      <td><b th:text="${o.orderCode}">MH000</b></td>
+      <td class="wrap" th:text="${o.productName}">SP</td>
+      <td th:text="${o.buyer.userId == me.userId ? (type == 'RENT' ? 'Người thuê' : 'Người mua') : (type == 'RENT' ? 'Chủ đồ' : 'Người bán')}">Vai trò</td>
+      <td th:text="${o.buyer.userId == me.userId ? o.seller.fullName : o.buyer.fullName}">Tên</td>
+      <td th:if="${type == 'RENT'}"><span th:if="${o.rental != null}"><span th:text="${@fmt.d(o.rental.startDate)}">a</span> → <span th:text="${@fmt.d(o.rental.endDate)}">b</span>
+        <small class="muted">(<span th:text="${o.rental.days}">1</span> ngày)</small>
+        <span class="badge b-bad" th:if="${o.rental.overdue}">Quá hạn</span></span></td>
+      <td th:text="${o.quantity}">1</td>
+      <td class="right nowrap"><b th:text="${@fmt.money(o.totalAmount)}">0đ</b></td>
+      <td><span class="badge" th:classappend="${'b-' + @fmt.tone(o.orderStatus)}" th:text="${@fmt.orderStatus(o.orderStatus, o.orderType)}">Trạng thái</span></td>
+      <td class="nowrap small" th:text="${@fmt.dt(o.createdAt)}">Ngày</td>
+      <td><a class="btn line sm" th:href="@{${(type == 'RENT' ? '/orders/rent/' : '/orders/buy/') + o.orderCode}}">Chi tiết</a></td>
+    </tr></tbody></table></div>
+</div>
+<div class="card empty" th:if="${#lists.isEmpty(orders)}">Chưa có đơn nào. Hãy khám phá chợ để gửi yêu cầu đầu tiên.</div>
+</th:block>
+</body>
+</html>

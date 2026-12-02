@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Chi tiết sản phẩm', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="muted small mb"><a th:href="@{/products}">← Quay lại danh sách</a></div>
+<div class="detail">
+  <div class="gallery">
+    <div class="main"><img id="galleryMain" th:src="@{${product.coverUrl}}" th:alt="${product.productName}"></div>
+    <div class="thumbs" th:if="${#lists.size(product.gallery) > 1}">
+      <button type="button" th:each="im, st : ${product.gallery}" th:classappend="${st.first} ? 'on'" th:attr="data-src=@{${im.imageUrl}}">
+        <img th:src="@{${im.imageUrl}}" alt="">
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <div class="actions" style="margin-bottom:10px">
+      <span class="badge" th:classappend="${product.rent} ? 'b-gold' : 'b-ink'" th:text="${product.rent} ? 'Cho thuê' : 'Đăng bán'">Bán</span>
+      <span class="badge" th:classappend="${'b-' + @fmt.tone(product.productStatus)}" th:text="${@fmt.productStatus(product.productStatus)}">Trạng thái</span>
+    </div>
+    <div class="pcat" th:text="${product.category.categoryName}">Danh mục</div>
+    <h1 style="font-size:30px" th:text="${product.productName}">Tên</h1>
+    <div class="big-price"><span th:text="${@fmt.money(product.price)}">0đ</span> <small class="muted" style="font:400 14px var(--sans)" th:text="${product.rent} ? '/ ngày' : 'trọn gói'"></small></div>
+
+    <div class="notice bad" th:if="${product.rejectionReason != null and (isOwner or (me != null and !me.student))}"><b>Ghi chú kiểm duyệt:</b> <span th:text="${product.rejectionReason}"></span></div>
+
+    <dl class="facts">
+      <dt>Tình trạng</dt><dd th:text="${product.itemCondition}">Mới</dd>
+      <dt>Số lượng còn</dt><dd th:text="${product.quantity}">1</dd>
+      <dt th:if="${product.rent}">Tiền cọc tối thiểu</dt><dd th:if="${product.rent}" th:text="${@fmt.money(product.depositDefault)}">0đ</dd>
+      <dt>Người đăng</dt><dd><span th:text="${product.owner.fullName}">Tên</span> · <span class="muted" th:text="${product.owner.faculty}">Khoa</span></dd>
+      <dt>Ngày đăng</dt><dd th:text="${@fmt.date(product.createdAt)}">01/01/2026</dd>
+    </dl>
+    <p style="white-space:pre-line" th:text="${product.description}">Mô tả</p>
+
+    <div class="actions" th:if="${isOwner}">
+      <a class="btn" th:href="@{/my/products/{id}/edit(id=${product.productId})}">Sửa tin đăng</a>
+      <a class="btn line" th:href="@{/my/products}">Đồ dùng của tôi</a>
+    </div>
+
+    <!-- Mua -->
+    <div class="buybox" th:if="${canTrade and product.sell}">
+      <h3>Gửi yêu cầu mua</h3>
+      <form id="buyForm" th:action="@{/products/{id}/buy(id=${product.productId})}" method="post" th:attr="data-price=${product.price}" class="grid" style="gap:12px">
+        <div class="field"><label>Số lượng (còn <span th:text="${product.quantity}">1</span>)</label>
+          <input type="number" name="quantity" min="1" th:max="${product.quantity}" value="1" required></div>
+        <div class="field"><label>Lời nhắn cho người bán</label><textarea name="note" placeholder="Hẹn nhận hàng ở đâu, khi nào…" style="min-height:70px"></textarea></div>
+        <div class="sum t"><span>Tổng thanh toán</span><b id="buyTotal">0đ</b></div>
+        <button class="btn block" type="submit">Gửi yêu cầu mua</button>
+      </form>
+    </div>
+
+    <!-- Thuê -->
+    <div class="buybox" th:if="${canTrade and product.rent}">
+      <h3>Đặt thuê &amp; lập hợp đồng</h3>
+      <form id="rentForm" th:action="@{/products/{id}/rent(id=${product.productId})}" method="post" th:attr="data-price=${product.price}" class="grid" style="gap:12px">
+        <div class="form">
+          <div class="field"><label>Ngày nhận đồ</label><input type="date" name="from" th:value="${today}" th:min="${today}" required></div>
+          <div class="field"><label>Ngày hoàn trả</label><input type="date" name="to" th:value="${tomorrow}" th:min="${today}" required></div>
+          <div class="field"><label>Số lượng</label><input type="number" name="quantity" min="1" th:max="${product.quantity}" value="1" required></div>
+          <div class="field"><label>Tiền đặt cọc (VNĐ)</label><input type="number" name="deposit" th:min="${product.depositDefault}" th:value="${product.depositDefault}" required></div>
+          <div class="field full"><label>Địa điểm bàn giao</label><input name="place" value="Sảnh Thư viện ĐH Sư phạm - 459 Tôn Đức Thắng" required maxlength="250"></div>
+          <div class="field full"><label>Ghi chú cam kết</label><textarea name="note" style="min-height:60px" placeholder="Mục đích sử dụng, cam kết bảo quản…"></textarea></div>
+        </div>
+        <div><div class="sum"><span>Thời gian thuê</span><b id="sumDays">—</b></div>
+        <div class="sum"><span>Tiền cọc</span><b th:text="${@fmt.money(product.depositDefault)} + ' trở lên'">0đ</b></div>
+        <div class="sum t"><span>Phí thuê</span><b id="sumFee">—</b></div></div>
+        <button class="btn block" type="submit">Gửi yêu cầu thuê</button>
+      </form>
+    </div>
+
+    <div class="notice" th:if="${!isOwner and !canTrade and product.buyable and me == null}">
+      <a class="link" th:href="@{/login(next='/products/' + ${product.productId})}">Đăng nhập</a> bằng tài khoản sinh viên để mua hoặc thuê sản phẩm này.
+    </div>
+    <div class="notice" th:if="${!isOwner and !product.buyable}">Sản phẩm hiện không thể đặt (đã hết hàng, đang được thuê hoặc không còn hiển thị).</div>
+  </div>
+</div>
+</th:block>
+</body>
+</html>

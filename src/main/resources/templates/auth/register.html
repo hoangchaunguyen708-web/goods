@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Đăng ký')}"></head>
+<body>
+<div class="auth">
+  <section class="auth-hero">
+    <div>
+      <a class="brand" style="border:0;padding:0" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt=""><div><b>UED Market</b><small>ĐH Sư phạm · ĐHĐN</small></div></a>
+      <h1>Gia nhập cộng đồng <em>trao đổi đồ dùng</em> của sinh viên UED</h1>
+      <p>Một tài khoản để đăng bán, cho thuê, mua và thuê đồ dùng học tập — mọi giao dịch đều có lịch sử và hợp đồng điện tử.</p>
+    </div>
+  </section>
+  <section class="auth-form">
+    <div class="box">
+      <div class="flash err" th:if="${flashError != null}"><span th:text="${flashError}"></span></div>
+      <div class="eyebrow">Tài khoản mới</div>
+      <h2>Đăng ký sinh viên</h2>
+      <form th:action="@{/register}" method="post" class="form" style="margin-top:20px">
+        <div class="field full"><label>Họ và tên</label><input name="fullName" required maxlength="150" placeholder="Lê Văn Nam"></div>
+        <div class="field"><label>Mã số sinh viên</label><input name="studentCode" required maxlength="30" placeholder="3150123099"></div>
+        <div class="field"><label>Khoa / Ngành</label><input name="faculty" required maxlength="150" placeholder="Khoa Tin học"></div>
+        <div class="field full"><label>Email</label><input name="email" type="email" required maxlength="150" placeholder="nam@ued.udn.vn"></div>
+        <div class="field full"><label>Mật khẩu (tối thiểu 6 ký tự)</label><input name="password" type="password" required minlength="6" autocomplete="new-password"></div>
+        <button class="btn dark block full" type="submit">Tạo tài khoản &amp; đăng nhập</button>
+      </form>
+      <p class="sw">Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></p>
+    </div>
+  </section>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

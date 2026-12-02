@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Quản lý tài khoản', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="page-head"><div><div class="eyebrow">Quản trị</div><h1>Quản lý tài khoản</h1><p>Thêm tài khoản, phân vai trò, khóa hoặc mở khóa người dùng.</p></div>
+  <button class="btn" type="button" data-dialog="addDlg">+ Thêm tài khoản</button></div>
+<form class="toolbar" method="get" th:action="@{/admin/users}"><input name="q" th:value="${q}" placeholder="Tìm theo tên, email, mã số…"><button class="btn dark" type="submit">Tìm</button></form>
+
+<div class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Người dùng</th><th>Mã số</th><th>Khoa / đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+  <tbody><tr th:each="u : ${users}">
+    <td><div style="display:flex;gap:10px;align-items:center"><span class="avatar" th:text="${u.initials}">AB</span><div><b th:text="${u.fullName}">Tên</b><br><small class="muted" th:text="${u.email}">mail</small></div></div></td>
+    <td th:text="${u.studentCode}">1</td><td class="wrap small" th:text="${u.faculty}">Khoa</td>
+    <td><form th:action="@{/admin/users/{id}/role(id=${u.userId})}" method="post" style="margin:0">
+      <select name="role" onchange="this.form.submit()" style="width:auto" th:disabled="${u.userId == me.userId}">
+        <option value="STUDENT" th:selected="${u.roleCode == 'STUDENT'}">Sinh viên</option>
+        <option value="STAFF" th:selected="${u.roleCode == 'STAFF'}">Nhân viên quản lý</option>
+        <option value="ADMIN" th:selected="${u.roleCode == 'ADMIN'}">Quản trị viên</option></select></form></td>
+    <td><span th:replace="~{fragments/ui :: badge(${u.active ? 'Hoạt động' : 'Đã khóa'}, ${u.active ? 'ok' : 'bad'})}"></span></td>
+    <td><form th:if="${u.userId != me.userId}" th:action="@{/admin/users/{id}/toggle(id=${u.userId})}" method="post" style="margin:0"
+              th:attr="data-confirm=${u.active ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'}">
+      <button class="btn sm" th:classappend="${u.active} ? 'bad'" type="submit" th:text="${u.active} ? 'Khóa' : 'Mở khóa'">Khóa</button></form></td>
+  </tr></tbody></table></div></div>
+
+<dialog id="addDlg"><form th:action="@{/admin/users}" method="post" class="dlg"><h3>Thêm tài khoản</h3>
+  <p class="muted small">Mật khẩu mặc định là <b>123456</b>; người dùng nên đổi sau khi đăng nhập.</p>
+  <div class="form">
+    <div class="field full"><label>Họ và tên</label><input name="fullName" required></div>
+    <div class="field"><label>Mã số</label><input name="studentCode" required></div>
+    <div class="field"><label>Vai trò</label><select name="role"><option value="STUDENT">Sinh viên</option><option value="STAFF">Nhân viên quản lý</option><option value="ADMIN">Quản trị viên</option></select></div>
+    <div class="field full"><label>Email</label><input name="email" type="email" required></div>
+    <div class="field full"><label>Khoa / đơn vị</label><input name="faculty" required></div></div>
+  <div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn line" type="button" data-close>Đóng</button><button class="btn" type="submit">Tạo tài khoản</button></div></form></dialog>
+</th:block>
+</body>
+</html>

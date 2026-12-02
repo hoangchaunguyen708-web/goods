@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: app('Có lỗi xảy ra', ~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="card empty" style="max-width:560px;margin:50px auto">
+  <div class="eyebrow">Lỗi <span th:text="${status}">500</span></div>
+  <h1 class="serif">Rất tiếc, đã có sự cố</h1>
+  <p>Trang bạn yêu cầu không tồn tại hoặc hệ thống gặp lỗi tạm thời.</p>
+  <a class="btn" th:href="@{/}">Về trang chủ</a>
+  <pre th:if="${message != null and message != ''}" style="text-align:left;white-space:pre-wrap;word-break:break-word;margin-top:24px;padding:14px;background:#f3f1ea;border-radius:6px;font-size:12px"
+       th:text="${(exception != null ? exception + ': ' : '') + message}">chi tiết lỗi</pre>
+</div>
+</th:block>
+</body>
+</html>
